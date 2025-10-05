@@ -1,0 +1,51 @@
+BEFORE RUNNING THE APPLICATION
+----------------------------------
+    set FLASK_APP=market.py
+    set FLASK_DEBUG=1
+----------------------------------
+
+
+TO RUN THE APPLICATION
+----------------------------------
+    flask run
+----------------------------------
+
+For Forms
+----------------------------------
+    pip install flask-wtf
+    pip install wtforms
+----------------------------------
+
+
+DATABSE
+==================================
+    set FLASK_APP=market.py
+    flask shell
+
+CREATE DATABASE AND ADD ITEMS
+----------------------------------
+    db.create_all()
+    item1 = Item(name="iPhone 15", price=80000, barcode="111222333444", description="Latest iPhone with A17 chip and dynamic island.")
+    db.session.add(item1)
+    db.session.commit()
+    Item.query.all()
+----------------------------------
+
+TO SEE THE ITEMS
+----------------------------------
+for item in Item.query.all():
+    item.name
+    item.price
+    item.description
+    item.id
+    item.barcode
+
+for item in Item.query.filter_by(price=80000):
+    item.name
+----------------------------------
+
+To drop the table
+----------------------------------
+    db.drop_all()
+---------------------------------- 
+==================================
