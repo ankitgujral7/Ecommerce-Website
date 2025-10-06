@@ -4,6 +4,7 @@ Register Page
 {% endblock %}
 
 {% block content %}
+
 <body class="text-center">
     <div class="container">
         <form method="POST" class="form-register" style="color:black">
@@ -12,30 +13,30 @@ Register Page
                 Create your Account
             </h1>
 
-            <div class="position-relative overflow-hidden p-4 text-center bg-white shadow-lg rounded-4 border mx-auto" 
-    style="max-width: 800px; color: #333; background: linear-gradient(135deg, #f8f9fa, #ffffff);">
-            <br>
-            {{ form.username.label() }}
-            {{ form.username(class="form-control", placeholder="User Name") }}
+            <div class="position-relative overflow-hidden p-4 text-center bg-white shadow-lg rounded-4 border mx-auto"
+                style="max-width: 800px; color: #333; background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+                <br>
+                {{ form.username.label() }}
+                {{ form.username(class="form-control", placeholder="User Name") }}
 
-            {{ form.email_address.label() }}
-            {{ form.email_address(class="form-control", placeholder="Email Address") }}
+                {{ form.email_address.label() }}
+                {{ form.email_address(class="form-control", placeholder="Email Address") }}
 
-            {{ form.password1.label() }}
-            {{ form.password1(class="form-control", placeholder="Password") }}
+                {{ form.password1.label() }}
+                {{ form.password1(class="form-control", placeholder="Password") }}
 
-            {{ form.password2.label() }}
-            {{ form.password2(class="form-control", placeholder="Confirm Password") }}
+                {{ form.password2.label() }}
+                {{ form.password2(class="form-control", placeholder="Confirm Password") }}
 
-            <br>
+                <br>
 
-            {{ form.submit(class="btn btn-lg btn-block btn-outline-dark") }}
-            <br>
+                {{ form.submit(class="btn btn-lg btn-block btn-outline-dark") }}
+                <br>
             </div>
             <br>
             <div class="checkbox mb-3">
-               <h6>Have an account?</h6>
-               <a class="btn btn-sm btn-secondary" href="{{ url_for('register_page') }}">Login</a>
+                <h6>Have an account?</h6>
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('register_page') }}">Login</a>
             </div>
         </form>
     </div>

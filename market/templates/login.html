@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}
-    Login Page
+Login Page
 {% endblock %}
 
 {% block content %}
+
 <body class="text-center">
     <div class="container">
         <form method="POST" class="form-signin" style="color:black">
@@ -12,31 +13,31 @@
             <h1 class="h3 mb-3 font-weight-normal">
                 Please Login
             </h1>
-        <div class="container d-flex justify-content-center align-items-center" style="min-height: 45vh;">
-            <div class="card shadow-sm p-4" style="width: 320px; border-radius: 10px;"> 
+            <div class="container d-flex justify-content-center align-items-center" style="min-height: 45vh;">
+                <div class="card shadow-sm p-4" style="width: 320px; border-radius: 10px;">
 
-            <form method="POST" action="">
-                {{ form.hidden_tag() }}
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
 
-                <div class="form-group mb-4">
-                    {{ form.username.label(class="form-label") }}
-                    {{ form.username(class="form-control form-control-sm", placeholder="User Name") }}
+                        <div class="form-group mb-4">
+                            {{ form.username.label(class="form-label") }}
+                            {{ form.username(class="form-control form-control-sm", placeholder="User Name") }}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control form-control-sm", placeholder="Password") }}
+                        </div>
+
+                        <div class="text-center">
+                            {{ form.submit(class="btn btn-outline-dark btn-sm btn-block") }}
+                        </div>
+                    </form>
                 </div>
-
-                <div class="form-group mb-4">
-                    {{ form.password.label(class="form-label") }}
-                    {{ form.password(class="form-control form-control-sm", placeholder="Password") }}
-                </div>
-
-                <div class="text-center">
-                    {{ form.submit(class="btn btn-outline-dark btn-sm btn-block") }}
-                </div>
-            </form>
-        </div>
-</div>
+            </div>
             <div class="checkbox mb-3">
-               <h6 style= "color: black;">Do not have an account?</h6>
-               <a class="btn btn-sm btn-secondary" href="{{ url_for('register_page') }}">Register</a>
+                <h6 style="color: black;">Do not have an account?</h6>
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('register_page') }}">Register</a>
             </div>
 
         </form>
