@@ -49,6 +49,11 @@
                         {{ current_user.prettier_budget }}
                     </a>
                 </li>
+                <li class="nav-item {% if request.path == url_for('cart_page') %}active{% endif %}">
+                    <a class="nav-link" href="{{ url_for('cart_page') }}">
+                        <i class="fa-solid fa-cart-shopping"></i> Cart
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link">Welcome, {{ current_user.username }}</a>
                 </li>

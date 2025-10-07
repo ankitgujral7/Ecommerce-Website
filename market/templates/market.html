@@ -1,11 +1,14 @@
 <style>
-   .product-card img {
-  width: 100%;        /* make image fill the card width */
-  height: 300px;      /* fixed height for all images */
-  object-fit: cover;  /* crop image to fit without distortion */
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
-}
+  .product-card img {
+    width: 100%;
+    /* make image fill the card width */
+    height: 300px;
+    /* fixed height for all images */
+    object-fit: cover;
+    /* crop image to fit without distortion */
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
 </style>
 {% extends 'base.html' %}
 {% block title %}
@@ -16,42 +19,42 @@ Market Page
 <div class="container-fluid" style="color: black; margin-top: 20px;">
   <div class="row g-3">
     {% for item in items %}
-      {% include 'includes/items_modals.html' %}
-      {% if item.stock != 0 %} 
-      <div class="col col-sm-4 col-md-3 col-lg-2 d-flex justify-content-center">
-        <div class="card shadow-sm border-0 product-card d-flex flex-column w-100">
-          <img src="{{ url_for('static', filename='images/' + item.name.replace(' ', '_') + '.jpg') }}" 
-               class="card-img-top"
-               alt="{{ item.name }}">
-              
-          <div class="card-body text-center flex-grow-1 d-flex flex-column justify-content-between">
-            <div>
-              <h5 class="card-title text-truncate">{{ item.name }}</h5>
-              <p class="card-text small text-muted">{{ item.description }}</p>
-              {% if item.stock <= 5 %}
-                <p class="text-danger fw-bold">Only {{ item.stock }} left in stock!</p>
+    {% if item.stock != 0 %}
+    <div class="col col-sm-4 col-md-3 col-lg-2 d-flex justify-content-center">
+      <div class="card shadow-sm border-0 product-card d-flex flex-column w-100">
+        <img src="{{ url_for('static', filename='images/' + item.name.replace(' ', '_') + '.jpg') }}"
+          class="card-img-top" alt="{{ item.name }}">
+        <div class="card-body text-center flex-grow-1 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title text-truncate">{{ item.name }}</h5>
+            <p class="card-text small text-muted">{{ item.description }}</p>
+            {% if item.stock <= 5 %} <p class="text-danger fw-bold">Only {{ item.stock }} left in stock!</p>
               {% endif %}
-            </div>
-            <div>
-              <h6 class="fw-bold text-success mb-3">${{ item.price }}</h6>
-              <button class="btn btn-outline-dark w-100 fw-bold" 
-                      data-toggle="modal" 
-                      data-target="#Modal-PurchaseConfirm-{{ item.id }}">
-                Buy Now
-              </button>
-            </div>
           </div>
-          
+          <div>
+            <h6 class="fw-bold text-success mb-3">${{ item.price }}</h6>
+            <form method="POST" action="">
+              {{ cart_form.hidden_tag() }}
+              <div class="text-center">
+                <input id="cart_item" name="cart_item" type="hidden" value="{{item.name}}">
+                {{ cart_form.submit(class="btn btn-outline-dark btn-sm btn-block") }}
+              </div>
+            </form>
+            <button class="btn btn-sm btn-outline-dark w-100 fw-bold">
+              Buy Now
+            </button>
+          </div>
         </div>
       </div>
-      {% endif %}
+    </div>
+    {% endif %}
     {% endfor %}
   </div>
 </div>
 {% endblock %}
 
 
-   <!-- <div class="col-4">
+<!-- <div class="col-4">
         <h2>Owned Items</h2>
         <p>Click on sell item to put an item back on the Market</p>
         <br>
