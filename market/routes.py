@@ -1,6 +1,6 @@
 from market import app
 from flask import render_template, redirect, url_for, flash, request
-from market.models import Item, User
+from market.models import Item, User, Cart
 from market.forms import RegisterForm, LoginForm, CartItemForm, SellItemForm
 from market import db
 from flask_login import login_user, logout_user, login_required, current_user
@@ -20,26 +20,16 @@ def market_page():
         cart_item = request.form.get('cart_item')
         c_item_object = Item.query.filter_by(name=cart_item).first()
         if c_item_object:
-            if current_user.item_in_stock(c_item_object):
-                c_item_object.addToCart(current_user)
+            if c_item_object.item_in_stock(c_item_object):
+                Cart.add_to_cart(current_user, c_item_object)
                 flash(f"Added to Cart", category="success")
-
-        sold_item = request.form.get('sold_item')
-        s_item_object = Item.query.filter_by(name=sold_item).first()
-        if s_item_object:
-            if current_user.can_sell(s_item_object):
-                s_item_object.sell(current_user)
-                flash(f"Congratulations! You sold {s_item_object.name} back to market!", category='success')
-            else:
-                flash(f"Something went wrong with selling {s_item_object.name}", category='danger')
 
 
         return redirect(url_for('market_page'))
 
     if request.method == "GET":
-        items = items = Item.query.all()
-        owned_items = Item.query.filter_by(owner=current_user.id)
-        return render_template('market.html', items=items, cart_form=cart_form, owned_items=owned_items, selling_form=selling_form)
+        items = Item.query.all()
+        return render_template('market.html', items=items, cart_form=cart_form, selling_form=selling_form)
 
 @app.route('/register', methods=['GET', 'POST'])
 def register_page():
@@ -84,8 +74,8 @@ def logout_page():
 
 @app.route('/cart')
 def cart_page():
-    owned_items = Item.query.filter_by(owner=current_user.id)
-    return render_template('cart.html', owned_items=owned_items)
+    cart_entries = Cart.query.filter_by(user_id=current_user.id)
+    return render_template('cart.html', owned_items=cart_entries)
 
 
 

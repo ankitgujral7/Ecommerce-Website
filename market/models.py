@@ -12,7 +12,7 @@ class User(db.Model, UserMixin):
     email_address = db.Column(db.String(length=50), nullable=False, unique=True)
     password_hash = db.Column(db.String(length=60), nullable=False)
     budget = db.Column(db.Integer(), nullable=False, default=1000)
-    items = db.relationship('Item', backref='owned_user', lazy=True)
+
 
     @property
     def prettier_budget(self):
@@ -32,11 +32,6 @@ class User(db.Model, UserMixin):
     def check_password_correction(self, attempted_password):
         return bcrypt.check_password_hash(self.password_hash, attempted_password)
 
-    def item_in_stock(self, item_obj):
-        return item_obj.stock > 0
-
-    def can_sell(self, item_obj):
-        return item_obj in self.items
 
 class Item(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
@@ -44,16 +39,47 @@ class Item(db.Model):
     price = db.Column(db.Integer(), nullable=False)
     barcode = db.Column(db.String(length=12), nullable=False, unique=True)
     description = db.Column(db.String(length=1024), nullable=False, unique=True)
-    owner = db.Column(db.Integer(), db.ForeignKey('user.id'))
     stock = db.Column(db.Integer(), nullable=False, default=0)
     def __repr__(self):
         return f'Item {self.name}'
+    
+    
+    def item_in_stock(self, item_obj):
+        return item_obj.stock > 0
 
-    def addToCart(self, user):
-        self.owner = user.id
+
+
+class Cart(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    item_id = db.Column(db.Integer, db.ForeignKey('item.id'))
+    quantity = db.Column(db.Integer, default=1)
+
+    user = db.relationship('User', backref='cart_entries')
+    item = db.relationship('Item')
+
+    @staticmethod
+    def add_to_cart(user, item_obj):
+        """Add an item to the user's cart. If already present, increment quantity."""
+        cart_item = Cart.query.filter_by(user_id=user.id, item_id=item_obj.id).first()
+
+        if cart_item:
+            cart_item.quantity += 1
+        else:
+            new_entry = Cart(user_id=user.id, item_id=item_obj.id, quantity=1)
+            db.session.add(new_entry)
+
         db.session.commit()
 
-    def sell(self, user):
-        self.owner = None
-        user.budget += self.price
-        db.session.commit()
+    @staticmethod
+    def remove_from_cart(user, item_obj):
+        """Remove an item from the user's cart. Decrease quantity or delete if 1 left."""
+        cart_item = Cart.query.filter_by(user_id=user.id, item_id=item_obj.id).first()
+
+        if cart_item:
+            if cart_item.quantity > 1:
+                cart_item.quantity -= 1
+            else:
+                db.session.delete(cart_item)
+
+            db.session.commit()

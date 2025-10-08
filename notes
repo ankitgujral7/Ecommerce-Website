@@ -19,7 +19,7 @@ For Forms
 
 DATABSE
 ==================================
-    set FLASK_APP=market.py
+    set FLASK_APP=run.py
     flask shell
 
 CREATE DATABASE AND ADD ITEMS

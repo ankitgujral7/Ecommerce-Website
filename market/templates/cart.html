@@ -14,7 +14,7 @@
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         padding: 30px;
     }
-
+ss
     .cart-header {
         border-bottom: 2px solid #eee;
         padding-bottom: 15px;
@@ -101,7 +101,7 @@
 
 {% extends 'base.html' %}
 {% block title %}
-Your Cart - Jim Shaped Coding Market
+Your Cart
 {% endblock %}
 {% block content %}
 <div class="cart-container">
@@ -115,13 +115,14 @@ Your Cart - Jim Shaped Coding Market
     <div class="card product-card">
         <div class="row g-0">
             <div class="col-md-4 d-flex align-items-center justify-content-center" style="height:180px;">
-                <img src="{{ url_for('static', filename='images/' + owned_item.name.replace(' ', '_') + '.jpg') }}" style="max-height: 100%; width: auto;" alt="{{ owned_item.name }}">
+                <img src="{{ url_for('static', filename='images/' + owned_item.item.name.replace(' ', '_') + '.jpg') }}" style="max-height: 100%; width: auto;" alt="{{ owned_item.name }}">
             </div>
             <div class="col-md-8 d-flex flex-column justify-content-between">
                 <div class="card-body">
-                    <h5 class="card-title">{{ owned_item.name }}</h5>
-                    <p class="card-text">{{ owned_item.description }}</p>
-                    <p class="price">$ {{ owned_item.price }}</p>
+                    <h5 class="card-title">{{ owned_item.item.name }}</h5>
+                    <p class="card-text">{{ owned_item.item.description }}</p>
+                    <p class="price">$ {{ owned_item.item.price }}</p>
+                    <p class="card-text"> Item Added: {{ owned_item.quantity}}</p>
                 </div>
                 <div class="p-3">
                     <button class="btn btn-purchase w-100">
