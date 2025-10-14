@@ -72,10 +72,29 @@ def logout_page():
     return redirect(url_for("home_page"))
 
 
-@app.route('/cart')
+@app.route('/cart', methods=['GET', 'POST'])
 def cart_page():
     cart_entries = Cart.query.filter_by(user_id=current_user.id)
-    return render_template('cart.html', owned_items=cart_entries)
+    total = 0
+    for cart_entry in cart_entries:
+        total = total + (cart_entry.quantity*cart_entry.item.price)
+    return render_template('cart.html', owned_items=cart_entries, total=total)
 
 
+@app.route('/cart/add', methods=['POST'])
+def add_quantity():
+    item_id = request.form.get('item_id')
+    if item_id:
+        r_item = Item.query.get(item_id)
+        if r_item:
+            Cart.add_to_cart(current_user, r_item)
+    return redirect(url_for('cart_page'))
 
+@app.route('/cart/remove', methods=['POST'])
+def remove_quantity():
+    item_id = request.form.get('item_id')
+    if item_id:
+        r_item = Item.query.get(item_id)
+        if r_item:
+            Cart.remove_from_cart(current_user, r_item)
+    return redirect(url_for('cart_page'))
