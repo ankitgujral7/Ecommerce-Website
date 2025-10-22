@@ -11,21 +11,24 @@ def home_page():
     return render_template('home.html')
 
 @app.route('/market', methods=['GET', 'POST'])
-@login_required
 def market_page():
     cart_form = CartItemForm()
     selling_form = SellItemForm()
     if request.method == "POST":
         #Cart Item Logic
-        cart_item = request.form.get('cart_item')
-        c_item_object = Item.query.filter_by(name=cart_item).first()
-        if c_item_object:
-            if c_item_object.item_in_stock(c_item_object):
-                Cart.add_to_cart(current_user, c_item_object)
-                flash(f"Added to Cart", category="success")
+        if not current_user.is_authenticated:
+            flash("Please log in to add items to your cart.", "warning")
+            return redirect(url_for('login_page'))
+        else:
+            cart_item = request.form.get('cart_item')
+            c_item_object = Item.query.filter_by(name=cart_item).first()
+            if c_item_object:
+                if c_item_object.item_in_stock(c_item_object):
+                    Cart.add_to_cart(current_user, c_item_object)
+                    flash(f"Added to Cart", category="success")
 
 
-        return redirect(url_for('market_page'))
+            return redirect(url_for('market_page'))
 
     if request.method == "GET":
         items = Item.query.all()

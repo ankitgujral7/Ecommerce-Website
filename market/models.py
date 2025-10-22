@@ -1,6 +1,7 @@
 from market import db, login_manager
 from market import bcrypt
 from flask_login import UserMixin
+from flask import flash
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -64,7 +65,10 @@ class Cart(db.Model):
         cart_item = Cart.query.filter_by(user_id=user.id, item_id=item_obj.id).first()
 
         if cart_item:
-            cart_item.quantity += 1
+            if (item_obj.stock - cart_item.quantity) > 0:
+                cart_item.quantity += 1
+            else:
+                flash(f"Only {item_obj.stock} Item not in stock", category="danger")
         else:
             new_entry = Cart(user_id=user.id, item_id=item_obj.id, quantity=1)
             db.session.add(new_entry)
