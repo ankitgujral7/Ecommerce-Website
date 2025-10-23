@@ -22,14 +22,15 @@ class ItemForm(SecureForm):
     name = StringField('Name', validators=[DataRequired()])
     barcode = StringField('Barcode', validators=[DataRequired()])
     price = IntegerField('Price', validators=[DataRequired(), NumberRange(min=0)], default=0)
-    stock = IntegerField('Stock', validators=[DataRequired(), NumberRange(min=0)], default=0)
+    stock = IntegerField('Stock',default=0)
     description = StringField('Description', default='')
+    image_url = StringField('image_url', default='')
 
 # --- Item Admin ---
 class ItemAdmin(SecureModelView):
     form = ItemForm
     column_list = ('id', 'name', 'price', 'stock', 'description', 'barcode')
-    column_editable_list = ['stock', 'price']
+    column_editable_list = ['stock', 'price','image_url']
     column_searchable_list = ('name',)
     column_filters = ('price', 'stock')
 
