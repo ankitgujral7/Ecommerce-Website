@@ -1,14 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}
+Your Cart
+{% endblock %}
+{% block content %}
 <style>
-    body {
-        background-color: #f5f6fa;
+    /* Scoped to cart page */
+    .cart-page {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        background-color: #ffffff; /* Match site background */
         font-family: 'Poppins', sans-serif;
-        margin: 0;
-        padding: 0;
+        padding: 50px 0; /* Add top-bottom breathing room */
     }
 
     .cart-container {
+        width: 90%;
         max-width: 1000px;
-        margin: 50px auto;
         background: #fff;
         border-radius: 15px;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
@@ -25,7 +33,7 @@
     }
 
     .cart-header h1 {
-        font-size: 32px;
+        font-size: 28px;
         font-weight: 700;
         color: #333;
     }
@@ -34,7 +42,11 @@
         font-size: 14px;
         font-weight: 600;
         text-decoration: none;
-        color: #333;
+        color: #007bff;
+    }
+
+    .cart-header a:hover {
+        text-decoration: underline;
     }
 
     .product-card {
@@ -45,6 +57,7 @@
         margin-bottom: 25px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
+        background: #fafafa;
     }
 
     .product-card:hover {
@@ -53,11 +66,10 @@
     }
 
     .product-card img {
-        width: 180px;
-        height: 180px;
+        width: 160px;
+        height: 160px;
         object-fit: cover;
         border-radius: 12px 0 0 12px;
-        margin-right: 20px;
     }
 
     .card-body {
@@ -65,11 +77,11 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 20px 15px;
+        padding: 20px;
     }
 
     .card-title {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 600;
         color: #222;
         margin-bottom: 8px;
@@ -78,8 +90,7 @@
     .card-text {
         color: #555;
         font-size: 14px;
-        margin-bottom: 12px;
-        line-height: 1.5;
+        margin-bottom: 10px;
     }
 
     .price {
@@ -92,7 +103,6 @@
     .quantity-actions {
         display: flex;
         align-items: center;
-        justify-content: flex-start;
         gap: 15px;
         flex-wrap: wrap;
     }
@@ -119,7 +129,7 @@
         border: 1px solid #ddd;
         background: #fff;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: background 0.2s ease;
     }
 
     .quantity-buttons button:hover {
@@ -132,7 +142,7 @@
         color: white;
         font-weight: 600;
         border-radius: 8px;
-        padding: 8px 20px;
+        padding: 10px 25px;
         transition: background-color 0.3s ease;
         cursor: pointer;
     }
@@ -152,15 +162,10 @@
     }
 
     .cart-total h3 {
-        font-size: 22px;
+        font-size: 20px;
         font-weight: 700;
         color: #222;
         margin: 0;
-    }
-
-    .cart-total .btn-purchase {
-        padding: 10px 25px;
-        font-size: 16px;
     }
 
     .empty-cart {
@@ -187,47 +192,35 @@
         background-color: #555;
     }
 
-    @media(max-width:768px){
+    @media(max-width:768px) {
         .product-card {
             flex-direction: column;
-            align-items: center;
             text-align: center;
         }
+
         .product-card img {
-            margin-right: 0;
-            margin-bottom: 15px;
+            border-radius: 12px 12px 0 0;
         }
-        .card-body {
-            padding: 15px;
-        }
-        .quantity-actions {
-            justify-content: center;
-        }
+
         .cart-total {
             flex-direction: column;
-            align-items: stretch;
             gap: 15px;
         }
     }
 </style>
 
+<div class="cart-page">
+    <div class="cart-container">
+        <div class="cart-header">
+            <h1>Your Cart</h1>
+            <a href="{{ url_for('market_page') }}">Continue Shopping</a>
+        </div>
 
-{% extends 'base.html' %}
-{% block title %}
-Your Cart
-{% endblock %}
-{% block content %}
-<div class="cart-container">
-    <div class="cart-header">
-        <h1>Your Cart</h1>
-        <a href="{{ url_for('market_page') }}">Continue Shopping</a>
-    </div>
-
-    {% if owned_items %}
-    {% for owned_item in owned_items %}
+        {% if owned_items %}
+        {% for owned_item in owned_items %}
         <div class="product-card">
-            <img src="{{ url_for('static', filename='images/' + owned_item.item.name.replace(' ', '_') + '.jpg') }}" 
-                 alt="{{ owned_item.item.name }}">
+            <img src="{{ url_for('static', filename='images/' + owned_item.item.name.replace(' ', '_') + '.jpg') }}"
+                alt="{{ owned_item.item.name }}">
 
             <div class="card-body">
                 <h5 class="card-title">{{ owned_item.item.name }}</h5>
@@ -251,19 +244,19 @@ Your Cart
                 </div>
             </div>
         </div>
-    {% endfor %}
+        {% endfor %}
 
-    <!-- Cart Total -->
-    <div class="cart-total">
-        <h3>Total: $ {{ total }}</h3>
-        <button class="btn-purchase">Proceed to Checkout</button>
-    </div>
+        <div class="cart-total">
+            <h3>Total: $ {{ total }}</h3>
+            <button class="btn-purchase">Proceed to Checkout</button>
+        </div>
 
-    {% else %}
-    <div class="empty-cart">
-        <p>Your cart is currently empty 🛒</p>
-        <a href="{{ url_for('market_page') }}">Browse Products</a>
+        {% else %}
+        <div class="empty-cart">
+            <p>Your cart is currently empty 🛒</p>
+            <a href="{{ url_for('market_page') }}">Browse Products</a>
+        </div>
+        {% endif %}
     </div>
-    {% endif %}
 </div>
 {% endblock %}

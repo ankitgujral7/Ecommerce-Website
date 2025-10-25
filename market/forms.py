@@ -31,3 +31,7 @@ class CartItemForm(FlaskForm):
 
 class SellItemForm(FlaskForm):
     submit = SubmitField(label='Sell Item!')
+
+class SearchItems(FlaskForm):
+    search_word = StringField(label='Search For Items')
+    submit = SubmitField(label='Search')

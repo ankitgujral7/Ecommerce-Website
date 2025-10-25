@@ -24,7 +24,7 @@
 
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">Couch Market</a>
+        <a class="navbar-brand" href="{{ url_for('home_page') }}"><i class="fa-solid fa-pump-soap" style="color: blueviolet;"></i>Ankit Fashion Shopee</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -39,6 +39,16 @@
                     <a class="nav-link" href="{{ url_for('market_page') }}">
                         <i class="fa-solid fa-cart-shopping"></i> Market
                     </a>
+                </li>
+                <li>
+                    <form class="d-flex" role="search" action="{{ url_for('search_item') }}" method="POST">
+                        {{ search_form.hidden_tag() }}
+                        <div class="d-flex">
+                            {{ search_form.search_word(class="form-control me-2", placeholder="Search for products...",
+                            required=True) }}
+                            {{ search_form.submit(class="btn btn-outline-dark btn-sm") }}
+                        </div>
+                    </form>
                 </li>
             </ul>
             {% if current_user.is_authenticated %}
