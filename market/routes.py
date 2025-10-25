@@ -11,30 +11,12 @@ def home_page():
     search_form = SearchItems()
     return render_template('home.html', search_form=search_form)
 
-@app.route('/market', methods=['GET', 'POST'])
+@app.route('/market', methods=['GET'])
 def market_page():
     cart_form = CartItemForm()
-    selling_form = SellItemForm()
     search_form = SearchItems()
-    if request.method == "POST":
-        #Cart Item Logic
-        if not current_user.is_authenticated:
-            flash("Please log in to add items to your cart.", "warning")
-            return redirect(url_for('login_page'))
-        else:
-            cart_item = request.form.get('cart_item')
-            c_item_object = Item.query.filter_by(name=cart_item).first()
-            if c_item_object:
-                if c_item_object.item_in_stock(c_item_object):
-                    Cart.add_to_cart(current_user, c_item_object)
-                    flash(f"Added to Cart", category="success")
-
-
-            return redirect(url_for('market_page'))
-
-    if request.method == "GET":
-        items = Item.query.all()
-        return render_template('market.html', items=items, search_form=search_form, cart_form=cart_form, selling_form=selling_form)
+    items = Item.query.all()
+    return render_template('market.html', items=items, search_form=search_form, cart_form=cart_form)
 
 @app.route('/register', methods=['GET', 'POST'])
 def register_page():
@@ -107,11 +89,11 @@ def remove_quantity():
             Cart.remove_from_cart(current_user, r_item)
     return redirect(url_for('cart_page'))
 
-@app.route('/search', methods=['POST'])
+@app.route('/search', methods=['GET','POST'])
 def search_item():
     search_form = SearchItems()
     cart_form = CartItemForm()
-    if search_form.validate_on_submit():
+    if request.method == 'POST' and search_form.validate_on_submit():
         search_word = search_form.search_word.data.strip()
 
         # Perform a case-insensitive search in product name or description
@@ -119,9 +101,26 @@ def search_item():
             (Item.name.ilike(f"%{search_word}%")) |
             (Item.description.ilike(f"%{search_word}%"))
         ).all()
-
+        
         return render_template('search_results.html', cart_form = cart_form, search_form=search_form ,items=items, query=search_word)
 
+    
     # If form not valid or no input, go back to market page
-    return redirect(url_for('market_page'))
+    return redirect(url_for('cart_page'))
 
+
+@app.route('/add_to_cart', methods=['POST'])
+@login_required
+def add_cart():
+    cart_item_name = request.form.get('cart_item')
+    if not cart_item_name:
+        flash("No item selected to add", "warning")
+
+    item = Item.query.filter_by(name=cart_item_name).first()
+    if item:
+        if item.item_in_stock(item):
+            Cart.add_to_cart(current_user, item)
+            flash(f"Added {item.name} to cart", "success")
+        else:
+            flash(f"{item.name} is out of stock", "danger")
+    return redirect(request.referrer or url_for('cart_page'))

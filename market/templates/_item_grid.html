@@ -26,7 +26,7 @@
                     </div>
                     <div>
                         <h6 class="fw-bold text-success mb-3">${{ item.price }}</h6>
-                        <form method="POST" action="">
+                        <form method="POST" action="{{ url_for('add_cart') }}">
                             {{ cart_form.hidden_tag() }}
                             <div class="text-center">
                                 <input id="cart_item" name="cart_item" type="hidden" value="{{item.name}}">
