@@ -233,12 +233,12 @@ Your Cart
                     <div class="quantity-buttons">
                         <form method="POST" action="{{ url_for('remove_quantity') }}">
                             <input type="hidden" name="item_id" value="{{ owned_item.item.id }}">
-                            <button type="submit">−</button>
+                            <button type="submit" style="color: black;">−</button>
                         </form>
 
                         <form method="POST" action="{{ url_for('add_quantity') }}">
                             <input type="hidden" name="item_id" value="{{ owned_item.item.id }}">
-                            <button type="submit">+</button>
+                            <button type="submit" style="color: #111;">+</button>
                         </form>
                     </div>
                 </div>

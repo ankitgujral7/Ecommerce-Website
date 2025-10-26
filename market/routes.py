@@ -58,7 +58,7 @@ def login_page():
 def save_address():
     form=AddressForm()
     search_form=SearchItems()
-    if request.method=='POST' and request.form.validate_on_submit():
+    if request.method=='POST' and form.validate_on_submit():
         user_address=UserDetails(user_id=current_user.id, address=form.address.data, 
                                  city=form.city.data, state=form.state.data, 
                                  pincode=form.pincode.data, phone_number=form.phone_number.data)
@@ -138,3 +138,15 @@ def add_cart():
         else:
             flash(f"{item.name} is out of stock", "danger")
     return redirect(request.referrer or url_for('cart_page'))
+
+@app.route('/delete_address/<int:address_id>', methods=['POST'])
+@login_required
+def delete_address(address_id):
+    address = UserDetails.query.filter_by(id=address_id, user_id=current_user.id).first()
+    if address:
+        db.session.delete(address)
+        db.session.commit()
+        flash("Address deleted successfully!", "success")
+    else:
+        flash("Address not found or unauthorized!", "danger")
+    return redirect(url_for('save_address'))
