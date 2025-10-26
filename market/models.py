@@ -88,3 +88,17 @@ class Cart(db.Model):
                 db.session.delete(cart_item)
 
             db.session.commit()
+
+
+class UserDetails(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    address = db.Column(db.String(255), nullable=False)
+    city = db.Column(db.String(50), nullable=False)
+    state = db.Column(db.String(50), nullable=False)
+    pincode = db.Column(db.String(10), nullable=False)
+    phone_number = db.Column(db.String(15), nullable=False)
+
+    user = db.relationship('User', backref='userDetails')
+    def __repr__(self):
+        return f"<UserDetails {self.user.username}>"

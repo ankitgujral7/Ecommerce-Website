@@ -21,6 +21,15 @@ class RegisterForm(FlaskForm):
     password2 = PasswordField(label='Confirm Password:', validators=[EqualTo('password1'), DataRequired()])
     submit = SubmitField(label='Create Account')
 
+class AddressForm(FlaskForm):
+    address = StringField(label='Address:', validators=[Length(max=255), DataRequired()])
+    city = StringField(label='City:', validators=[Length(max=50), DataRequired()])
+    state = StringField(label='state:', validators=[Length(max=50), DataRequired()])
+    pincode = StringField(label='pincode:', validators=[Length(max=50), DataRequired()])
+    phone_number = StringField(label='phone_number:', validators=[Length(max=10), DataRequired()])
+    submit = SubmitField(label='Save Address')
+
+
 class LoginForm(FlaskForm):
     username = StringField(label='User Name:', validators=[DataRequired()])
     password = PasswordField(label='Password:', validators=[DataRequired()])

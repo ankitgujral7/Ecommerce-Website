@@ -1,7 +1,7 @@
 from market import app
 from flask import render_template, redirect, url_for, flash, request
-from market.models import Item, User, Cart
-from market.forms import RegisterForm, LoginForm, CartItemForm, SellItemForm, SearchItems
+from market.models import Item, User, Cart, UserDetails
+from market.forms import RegisterForm, LoginForm, CartItemForm, SellItemForm, SearchItems, AddressForm
 from market import db
 from flask_login import login_user, logout_user, login_required, current_user
 
@@ -53,6 +53,20 @@ def login_page():
             flash('Username and password are not match! Please try again', category='danger')
 
     return render_template('login.html',search_form=search_form, form=form)
+
+@app.route('/cart/address', methods=['GET','POST'])
+def save_address():
+    form=AddressForm()
+    search_form=SearchItems()
+    if request.method=='POST' and request.form.validate_on_submit():
+        user_address=UserDetails(user_id=current_user.id, address=form.address.data, 
+                                 city=form.city.data, state=form.state.data, 
+                                 pincode=form.pincode.data, phone_number=form.phone_number.data)
+        db.session.add(user_address)
+        db.session.commit()
+
+    addresses = UserDetails.query.filter_by(user_id=current_user.id).all()
+    return render_template('add_address.html', form=form, search_form=search_form, addresses=addresses)
 
 @app.route('/logout')
 def logout_page():

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}
+Address
+{% endblock %}
+{% block content %}
+
+<body class="text-center">
+    <div class="container mt-5" style="color: black;">
+        <h2 class="mb-4 text-dark">Your Saved Addresses</h2>
+        {% if addresses %}
+        <div class="row g-3">
+            {% for address in addresses %}
+            <div class="col-12 col-md-6">
+                <div class="card shadow-sm border rounded-4">
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Address:</strong> {{ address.address }}</p>
+                        <p class="mb-1"><strong>City:</strong> {{ address.city }}</p>
+                        <p class="mb-1"><strong>State:</strong> {{ address.state }}</p>
+                        <p class="mb-1"><strong>Pincode:</strong> {{ address.pincode }}</p>
+                        <p class="mb-0"><strong>Phone:</strong> {{ address.phone_number }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No addresses saved yet.</p>
+        {% endif %}
+    </div>
+    <div class="container">
+        <form method="POST" class="form-register" style="color:black">
+            {{ form.hidden_tag() }}
+            <h1 class="mb-4 font-weight-normal">
+                Save New Address
+            </h1>
+            <div class="position-relative overflow-hidden p-4 text-center bg-white shadow-lg rounded-4 border mx-auto"
+                style="max-width: 800px; color: #333; background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+                <br>
+                {{ form.address.label() }}
+                {{ form.address(class="form-control", placeholder="Address") }}
+
+                {{ form.city.label() }}
+                {{ form.city(class="form-control", placeholder="city") }}
+
+                {{ form.state.label() }}
+                {{ form.state(class="form-control", placeholder="State") }}
+
+                {{ form.pincode.label() }}
+                {{ form.pincode(class="form-control", placeholder="Pincode") }}
+
+                {{ form.phone_number.label() }}
+                {{ form.phone_number(class="form-control", placeholder="phone_number") }}
+                <br>
+                {{ form.submit(class="btn btn-lg btn-block btn-outline-dark") }}
+                <br>
+            </div>
+        </form>
+    </div>
+</body>
+{% endblock %}
