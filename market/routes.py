@@ -150,3 +150,18 @@ def delete_address(address_id):
     else:
         flash("Address not found or unauthorized!", "danger")
     return redirect(url_for('save_address'))
+
+
+@app.route('/checkout', methods=["GET","POST"])
+@login_required
+def checkout_page():
+    search_form = SearchItems()
+    cart_items = Cart.query.filter_by(user_id=current_user.id).all()
+    addresses = UserDetails.query.filter_by(user_id=current_user.id).all()
+    if not addresses:
+        flash("Please add a shipping address", category="warning")
+        return redirect(url_for('save_address'))
+
+    total_price = sum(cart_item.quantity * cart_item.item.price for cart_item in cart_items)
+
+    return render_template("checkout.html",search_form=search_form ,cart_items=cart_items, addresses=addresses, total=total_price)

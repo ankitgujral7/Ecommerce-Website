@@ -9,9 +9,11 @@ Your Cart
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        background-color: #ffffff; /* Match site background */
+        background-color: #ffffff;
+        /* Match site background */
         font-family: 'Poppins', sans-serif;
-        padding: 50px 0; /* Add top-bottom breathing room */
+        padding: 50px 0;
+        /* Add top-bottom breathing room */
     }
 
     .cart-container {
@@ -247,8 +249,10 @@ Your Cart
         {% endfor %}
 
         <div class="cart-total">
-            <h3>Total: $ {{ total }}</h3>
-            <button class="btn-purchase">Proceed to Checkout</button>
+            <h3>Total: {{ total }} Rs</h3>
+            <a href="{{ url_for('checkout_page') }}" class="btn btn-purchase rounded-pill shadow">
+                Proceed to Checkout
+            </a>
         </div>
 
         {% else %}

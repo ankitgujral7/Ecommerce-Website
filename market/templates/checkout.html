@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+
+<style>
+  body {
+    background-color: #f8f9fa;
+  }
+
+  .checkout-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    color: #212529;
+  }
+
+  .card {
+    border-radius: 15px;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .address-card input[type="radio"] {
+    accent-color: #198754;
+    margin-right: 10px;
+  }
+
+  .order-summary {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .place-order-btn {
+    font-size: 1.1rem;
+    padding: 12px;
+    border-radius: 50px;
+  }
+
+  .price {
+    color: #198754;
+    font-weight: 600;
+  }
+
+  .no-address {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .section-title {
+    font-weight: 600;
+    border-bottom: 3px solid #198754;
+    display: inline-block;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+  }
+
+  .upi-note {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 10px;
+    padding: 12px 15px;
+    margin-bottom: 25px;
+    color: #856404;
+    text-align: center;
+    font-weight: 500;
+  }
+</style>
+
+<div class="checkout-container">
+  <h2 class="mb-4 text-center fw-bold">🛒 Checkout</h2>
+
+  <div class="upi-note">
+    💡 Currently, only <span style="color:#198754;">UPI payment</span> is available.
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Shipping Address -->
+    <div class="col-md-6">
+      <h5 class="section-title">Shipping Address</h5>
+      {% for address in addresses %}
+      <div class="card mb-3 border-0 shadow-sm address-card">
+        <div class="card-body d-flex align-items-start">
+          <input type="radio" name="address_id" value="{{ address.id }}" {% if loop.first %}checked{% endif %} required>
+          <div>
+            <strong>{{ address.address }}</strong><br>
+            {{ address.city }}, {{ address.state }} - {{ address.pincode }}<br>
+            <span class="text-muted">📞 {{ address.phone_number }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="no-address">
+        <a href="{{ url_for('save_address') }}" class="btn btn-outline-success btn-sm rounded-pill">
+          ➕ Add New Address
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <div class="col-md-6">
+      <h5 class="section-title">Order Summary</h5>
+      <div class="order-summary">
+        <ul class="list-group list-group-flush mb-3">
+          {% for item in cart_items %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ item.item.name }}</strong>
+              <span class="text-muted small"> (x{{ item.quantity }})</span>
+            </div>
+            <span class="price">₹{{ item.quantity * item.item.price }}</span>
+          </li>
+          {% endfor %}
+          <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">
+            Total
+            <span class="price">₹{{ total }}</span>
+          </li>
+        </ul>
+
+        <form method="POST" action="">
+          <input type="hidden" name="address_id" value="">
+          <button type="submit" class="btn btn-success w-100 place-order-btn shadow-sm">
+            🛍️ Place Order
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
