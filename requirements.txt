@@ -28,3 +28,6 @@ requests==2.32.3
 
 # --- Production WSGI server for Render ---
 gunicorn==21.2.0
+
+
+razorpay=2.0.0
