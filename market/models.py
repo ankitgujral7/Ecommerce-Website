@@ -2,6 +2,7 @@ from market import db, login_manager
 from market import bcrypt
 from flask_login import UserMixin
 from flask import flash
+from datetime import datetime
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -102,3 +103,31 @@ class UserDetails(db.Model):
     user = db.relationship('User', backref='userDetails')
     def __repr__(self):
         return f"<UserDetails {self.user.username}>"
+    
+class Order(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    total_amount = db.Column(db.Float, nullable=False)
+    razorpay_order_id = db.Column(db.String(100), nullable=False)
+    razorpay_payment_id = db.Column(db.String(100), nullable=True)
+    razorpay_signature = db.Column(db.String(200), nullable=True)
+    status = db.Column(db.String(50), nullable=False, default='Pending')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='orders', lazy=True)
+    order_items = db.relationship('OrderItem', backref='order', lazy=True)
+
+    def __repr__(self):
+        return f"<Order {self.id} by User {self.user_id}>"
+    
+class OrderItem(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=False)
+    item_id = db.Column(db.Integer, db.ForeignKey('item.id'), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    price = db.Column(db.Float, nullable=False)
+
+    item = db.relationship('Item')
+
+    def __repr__(self):
+        return f"<OrderItem {self.item.name} x {self.quantity}>"

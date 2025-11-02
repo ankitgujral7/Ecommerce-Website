@@ -46,14 +46,6 @@
     font-weight: 600;
   }
 
-  .no-address {
-    background-color: #fff;
-    border-radius: 12px;
-    padding: 25px;
-    text-align: center;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  }
-
   .section-title {
     font-weight: 600;
     border-bottom: 3px solid #198754;
@@ -124,15 +116,48 @@
           </li>
         </ul>
 
-        <form method="POST" action="">
-          <input type="hidden" name="address_id" value="">
-          <button type="submit" class="btn btn-success w-100 place-order-btn shadow-sm">
-            🛍️ Place Order
-          </button>
-        </form>
+        <button type="button" class="btn btn-success w-100 place-order-btn shadow-sm" onclick="payWithRazorpay()">
+          🛍️ Pay via UPI
+        </button>
       </div>
     </div>
   </div>
 </div>
+
+<!-- ✅ Razorpay Checkout JS -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function payWithRazorpay() {
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ total|int * 100 }}",
+        "currency": "INR",
+        "name": "My Shop",
+        "description": "Purchase from My Shop",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response) {
+            fetch("/payment/success", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(response)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alert("✅ Payment Successful!");
+                    window.location.href = "/order/success";
+                } else {
+                    alert("❌ Payment Failed!");
+                }
+            });
+        },
+        "theme": {
+            "color": "#198754"
+        }
+    };
+    var rzp = new Razorpay(options);
+    rzp.open();
+}
+</script>
 
 {% endblock %}

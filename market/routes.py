@@ -1,9 +1,10 @@
-from market import app
-from flask import render_template, redirect, url_for, flash, request
-from market.models import Item, User, Cart, UserDetails
+from market import app, razorpay_client
+from flask import render_template, redirect, url_for, flash, request, jsonify
+from market.models import Item, User, Cart, UserDetails, Order, OrderItem
 from market.forms import RegisterForm, LoginForm, CartItemForm, SellItemForm, SearchItems, AddressForm
-from market import db
+from market import db, razorpay
 from flask_login import login_user, logout_user, login_required, current_user
+from datetime import datetime
 
 @app.route('/')
 @app.route('/home')
@@ -152,16 +153,113 @@ def delete_address(address_id):
     return redirect(url_for('save_address'))
 
 
-@app.route('/checkout', methods=["GET","POST"])
+from datetime import datetime
+from flask import jsonify, request, render_template, redirect, url_for, flash
+from flask_login import login_required, current_user
+
+@app.route('/checkout', methods=["GET", "POST"])
 @login_required
 def checkout_page():
     search_form = SearchItems()
     cart_items = Cart.query.filter_by(user_id=current_user.id).all()
     addresses = UserDetails.query.filter_by(user_id=current_user.id).all()
+
     if not addresses:
         flash("Please add a shipping address", category="warning")
         return redirect(url_for('save_address'))
 
+    # Calculate total
     total_price = sum(cart_item.quantity * cart_item.item.price for cart_item in cart_items)
+    amount_in_paise = int(total_price * 100)
 
-    return render_template("checkout.html",search_form=search_form ,cart_items=cart_items, addresses=addresses, total=total_price)
+    # Create Razorpay order
+    razorpay_order = razorpay_client.order.create({
+        "amount": amount_in_paise,
+        "currency": "INR",
+        "payment_capture": "1"
+    })
+
+    # Create pending order entry
+    new_order = Order(
+        user_id=current_user.id,
+        total_amount=total_price,
+        razorpay_order_id=razorpay_order['id'],
+        status="Pending",
+        created_at=datetime.utcnow()
+    )
+    db.session.add(new_order)
+    db.session.commit()
+
+    # ✅ Fixed variable typo (was razorpay_orderrazorpay_order_id)
+    return render_template(
+        "checkout.html",
+        search_form=search_form,
+        cart_items=cart_items,
+        addresses=addresses,
+        total=total_price,
+        razorpay_order_id=razorpay_order['id'],
+        razorpay_key_id=app.config['RAZORPAY_KEY_ID']
+    )
+
+
+@app.route("/payment/success", methods=["POST"])
+@login_required
+def payment_success():
+    data = request.get_json()
+    print("Payment data:", data)
+
+    # Safely extract values
+    razorpay_order_id = data.get('razorpay_order_id')
+    razorpay_payment_id = data.get('razorpay_payment_id')
+    razorpay_signature = data.get('razorpay_signature')
+
+    if not razorpay_payment_id:
+        return jsonify({"status": "error", "message": "Missing payment ID"}), 400
+
+    # ✅ Find the order by Razorpay order ID
+    order = Order.query.filter_by(razorpay_order_id=razorpay_order_id, user_id=current_user.id).first()
+    if not order:
+        print("No matching order found for:", razorpay_order_id)
+        return jsonify({"status": "error", "message": "Order not found"}), 404
+
+    # ✅ Mark order as paid
+    order.razorpay_payment_id = razorpay_payment_id
+    order.razorpay_signature = razorpay_signature
+    order.status = "Paid"
+
+    # ✅ Move items from Cart → OrderedItems
+    cart_items = Cart.query.filter_by(user_id=current_user.id).all()
+    for cart_item in cart_items:
+        ordered_item = OrderItem(
+            order_id=order.id,                 # ✅ use order.id (integer)
+            item_id=cart_item.item.id,         # ✅ use item_id not item
+            quantity=cart_item.quantity,
+            price=cart_item.item.price
+        )
+        db.session.add(ordered_item)
+
+        item = Item.query.get(cart_item.item.id)
+        if item.stock >= cart_item.quantity:
+            item.stock -= cart_item.quantity
+        else:
+            item.stock = 0  # Safety fallback
+
+    # ✅ Empty the cart
+    for cart_item in cart_items:
+        db.session.delete(cart_item)
+
+    db.session.commit()
+
+    return jsonify({"status": "success"})
+
+@app.route('/my_orders')
+@login_required
+def my_orders():
+    orders = Order.query.filter_by(user_id=current_user.id).order_by(Order.created_at.desc()).all()
+    return render_template("my_orders.html", orders=orders)
+
+@app.route("/order/success")
+@login_required
+def order_success():
+    search_form = SearchItems()
+    return render_template("order_success.html", search_form=search_form)

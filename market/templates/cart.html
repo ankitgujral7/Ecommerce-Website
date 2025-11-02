@@ -227,7 +227,7 @@ Your Cart
             <div class="card-body">
                 <h5 class="card-title">{{ owned_item.item.name }}</h5>
                 <p class="card-text">{{ owned_item.item.description }}</p>
-                <p class="price">$ {{ owned_item.item.price }}</p>
+                <p class="price">₹{{ owned_item.item.price }}</p>
 
                 <div class="quantity-actions">
                     <div class="quantity-badge">Items: {{ owned_item.quantity }}</div>
@@ -249,7 +249,7 @@ Your Cart
         {% endfor %}
 
         <div class="cart-total">
-            <h3>Total: {{ total }} Rs</h3>
+            <h3>Total: ₹{{ total }}</h3>
             <a href="{{ url_for('checkout_page') }}" class="btn btn-purchase rounded-pill shadow">
                 Proceed to Checkout
             </a>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-5" style="color: black;">
+  <h2>🎉 Payment Successful!</h2>
+  <p>Thank you for your order. Your payment has been received successfully.</p>
+  <a href="{{ url_for('market_page') }}" class="btn btn-success mt-3">Continue Shopping</a>
+</div>
+{% endblock %}
