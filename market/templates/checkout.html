@@ -72,92 +72,102 @@
   <div class="upi-note">
     💡 Currently, only <span style="color:#198754;">UPI payment</span> is available.
   </div>
-
-  <div class="row g-4">
-    <!-- LEFT: Shipping Address -->
-    <div class="col-md-6">
-      <h5 class="section-title">Shipping Address</h5>
-      {% for address in addresses %}
-      <div class="card mb-3 border-0 shadow-sm address-card">
-        <div class="card-body d-flex align-items-start">
-          <input type="radio" name="address_id" value="{{ address.id }}" {% if loop.first %}checked{% endif %} required>
-          <div>
-            <strong>{{ address.address }}</strong><br>
-            {{ address.city }}, {{ address.state }} - {{ address.pincode }}<br>
-            <span class="text-muted">📞 {{ address.phone_number }}</span>
+  <form id="checkout-form">
+    <div class="row g-4">
+      <!-- LEFT: Shipping Address -->
+      <div class="col-md-6">
+        <h5 class="section-title">Shipping Address</h5>
+        {% for address in addresses %}
+        <div class="card mb-3 border-0 shadow-sm address-card">
+          <div class="card-body d-flex align-items-start">
+            <input type="radio" name="address_id" value="{{ address.id }}" {% if loop.first %}checked{% endif %}
+              required>
+            <div>
+              <strong>{{ address.address }}</strong><br>
+              {{ address.city }}, {{ address.state }} - {{ address.pincode }}<br>
+              <span class="text-muted">📞 {{ address.phone_number }}</span>
+            </div>
           </div>
         </div>
+        {% endfor %}
+        <div class="no-address">
+          <a href="{{ url_for('save_address') }}" class="btn btn-outline-success btn-sm rounded-pill">
+            ➕ Add New Address
+          </a>
+        </div>
       </div>
-      {% endfor %}
-      <div class="no-address">
-        <a href="{{ url_for('save_address') }}" class="btn btn-outline-success btn-sm rounded-pill">
-          ➕ Add New Address
-        </a>
+
+      <!-- RIGHT: Order Summary -->
+      <div class="col-md-6">
+        <h5 class="section-title">Order Summary</h5>
+        <div class="order-summary">
+          <ul class="list-group list-group-flush mb-3">
+            {% for item in cart_items %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ item.item.name }}</strong>
+                <span class="text-muted small"> (x{{ item.quantity }})</span>
+              </div>
+              <span class="price">₹{{ item.quantity * item.item.price }}</span>
+            </li>
+            {% endfor %}
+            <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">
+              Total
+              <span class="price">₹{{ total }}</span>
+            </li>
+          </ul>
+
+          <button type="button" class="btn btn-success w-100 place-order-btn shadow-sm" onclick="payWithRazorpay()">
+            🛍️ Pay via UPI
+          </button>
+        </div>
       </div>
     </div>
-
-    <!-- RIGHT: Order Summary -->
-    <div class="col-md-6">
-      <h5 class="section-title">Order Summary</h5>
-      <div class="order-summary">
-        <ul class="list-group list-group-flush mb-3">
-          {% for item in cart_items %}
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            <div>
-              <strong>{{ item.item.name }}</strong>
-              <span class="text-muted small"> (x{{ item.quantity }})</span>
-            </div>
-            <span class="price">₹{{ item.quantity * item.item.price }}</span>
-          </li>
-          {% endfor %}
-          <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">
-            Total
-            <span class="price">₹{{ total }}</span>
-          </li>
-        </ul>
-
-        <button type="button" class="btn btn-success w-100 place-order-btn shadow-sm" onclick="payWithRazorpay()">
-          🛍️ Pay via UPI
-        </button>
-      </div>
-    </div>
-  </div>
 </div>
+</form>
 
 <!-- ✅ Razorpay Checkout JS -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-function payWithRazorpay() {
+  function payWithRazorpay() {
+    const selectedAddressId = document.querySelector('input[name="address_id"]:checked')?.value;
+    if (!selectedAddressId){
+      alert("Please select a delivery address.");
+      return;
+    }
+
     var options = {
-        "key": "{{ razorpay_key_id }}",
-        "amount": "{{ total|int * 100 }}",
-        "currency": "INR",
-        "name": "My Shop",
-        "description": "Purchase from My Shop",
-        "order_id": "{{ razorpay_order_id }}",
-        "handler": function (response) {
-            fetch("/payment/success", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(response)
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === "success") {
-                    alert("✅ Payment Successful!");
-                    window.location.href = "/order/success";
-                } else {
-                    alert("❌ Payment Failed!");
-                }
-            });
-        },
-        "theme": {
-            "color": "#198754"
-        }
+      "key": "{{ razorpay_key_id }}",
+      "amount": "{{ total|int * 100 }}",
+      "currency": "INR",
+      "name": "My Shop",
+      "description": "Purchase from My Shop",
+      "order_id": "{{ razorpay_order_id }}",
+      "handler": function (response) {
+        response.address_id = selectedAddressId
+
+        fetch("/payment/success", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(response)
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.status === "success") {
+              alert("✅ Payment Successful!");
+              window.location.href = "/order/success";
+            } else {
+              alert("❌ Payment Failed!");
+            }
+          });
+      },
+      "theme": {
+        "color": "#198754"
+      }
     };
     var rzp = new Razorpay(options);
     rzp.open();
-}
+  }
 </script>
 
 {% endblock %}

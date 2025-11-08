@@ -2,45 +2,58 @@
 {% block title %}My Orders{% endblock %}
 {% block content %}
 
-<div class="container mt-5">
+<div class="container mt-5" style="color: black;">
   <h2 class="fw-bold mb-4">🧾 My Orders</h2>
 
   {% if orders %}
-    {% for order in orders %}
-    <div class="card mb-4 shadow-sm">
-      <div class="card-body">
-        <h5 class="card-title">Order #{{ order.id }}</h5>
-        <p class="text-muted mb-1">Status: 
-          <span class="badge bg-{% if order.status == 'Paid' %}success{% else %}secondary{% endif %}">
-            {{ order.status }}
-          </span>
-        </p>
-        <p class="text-muted">Placed on: {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
-        <hr>
+  {% for order in orders %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">Order #{{ order.id }}</h5>
+      <p class="text-muted mb-1">
+        Status:
+        <span class="badge bg-{% if order.status == 'Paid' %}success{% else %}secondary{% endif %}"
+          style="color: white;">
+          {{ order.status }}
+        </span>
+      </p>
+      <p class="text-muted">Placed on: {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
 
-        <ul class="list-group list-group-flush mb-3">
-          {% for item in order.items %}
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            <div>
-              {{ item.item.name }}
-              <small class="text-muted">(x{{ item.quantity }})</small>
-            </div>
-            <span>₹{{ "%.2f"|format(item.price * item.quantity) }}</span>
-          </li>
-          {% endfor %}
-        </ul>
+      {% if order.address %}
+      <p class="mb-2">
+        <strong>Delivery Address:</strong><br>
+        {{ order.address.address }}<br>
+        {{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}<br>
+        <span class="text-muted">📞 {{ order.address.phone_number }}</span>
+      </p>
+      {% endif %}
 
-        <div class="d-flex justify-content-between fw-bold">
-          <span>Total:</span>
-          <span>₹{{ "%.2f"|format(order.total_amount) }}</span>
-        </div>
+      <hr>
+
+      <ul class="list-group list-group-flush mb-3">
+        {% for order_item in order.order_items %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            {{ order_item.item.name }}
+            <small class="text-muted">(x{{ order_item.quantity }})</small>
+          </div>
+          <span>₹{{ "%.2f"|format(order_item.price * order_item.quantity) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="d-flex justify-content-between fw-bold">
+        <span>Total:</span>
+        <span>₹{{ "%.2f"|format(order.total_amount) }}</span>
       </div>
     </div>
-    {% endfor %}
+  </div>
+  {% endfor %}
+
   {% else %}
-    <div class="alert alert-info text-center">
-      You have not placed any orders yet.
-    </div>
+  <div class="alert alert-info text-center">
+    You have not placed any orders yet.
+  </div>
   {% endif %}
 </div>
 

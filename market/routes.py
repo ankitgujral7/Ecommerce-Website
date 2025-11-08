@@ -5,6 +5,7 @@ from market.forms import RegisterForm, LoginForm, CartItemForm, SellItemForm, Se
 from market import db, razorpay
 from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
+from sqlalchemy.orm import joinedload
 
 @app.route('/')
 @app.route('/home')
@@ -212,6 +213,7 @@ def payment_success():
     razorpay_order_id = data.get('razorpay_order_id')
     razorpay_payment_id = data.get('razorpay_payment_id')
     razorpay_signature = data.get('razorpay_signature')
+    address_id = data.get('address_id')
 
     if not razorpay_payment_id:
         return jsonify({"status": "error", "message": "Missing payment ID"}), 400
@@ -226,6 +228,7 @@ def payment_success():
     order.razorpay_payment_id = razorpay_payment_id
     order.razorpay_signature = razorpay_signature
     order.status = "Paid"
+    order.address_id = address_id
 
     # ✅ Move items from Cart → OrderedItems
     cart_items = Cart.query.filter_by(user_id=current_user.id).all()
@@ -255,11 +258,32 @@ def payment_success():
 @app.route('/my_orders')
 @login_required
 def my_orders():
-    orders = Order.query.filter_by(user_id=current_user.id).order_by(Order.created_at.desc()).all()
-    return render_template("my_orders.html", orders=orders)
+    search_form = SearchItems()
+    orders = (
+        Order.query
+        .filter_by(user_id=current_user.id)
+        .options(joinedload(Order.order_items).joinedload(OrderItem.item))
+        .order_by(Order.created_at.desc())
+        .all()
+    )
+    return render_template("my_orders.html", orders=orders, search_form=search_form)
 
 @app.route("/order/success")
 @login_required
 def order_success():
     search_form = SearchItems()
     return render_template("order_success.html", search_form=search_form)
+
+
+@app.route('/admin/mark_delivered/<int:order_id>', methods=['POST'])
+@login_required
+def mark_delivered(order_id):
+    if not current_user.is_authenticated or current_user.username != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for('login_page'))
+    
+    order = Order.query.get_or_404(order_id)
+    order.status = 'Delivered'
+    db.session.commit()
+    flash(f"✅ Order #{order.id} marked as Delivered!", "success")
+    return redirect(request.referrer or url_for('orders.index'))

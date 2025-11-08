@@ -113,9 +113,11 @@ class Order(db.Model):
     razorpay_signature = db.Column(db.String(200), nullable=True)
     status = db.Column(db.String(50), nullable=False, default='Pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    address_id = db.Column(db.Integer, db.ForeignKey('user_details.id'), nullable=True)
 
     user = db.relationship('User', backref='orders', lazy=True)
     order_items = db.relationship('OrderItem', backref='order', lazy=True)
+    address = db.relationship('UserDetails', backref='orders', lazy=True)
 
     def __repr__(self):
         return f"<Order {self.id} by User {self.user_id}>"

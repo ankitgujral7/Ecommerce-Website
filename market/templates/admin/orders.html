@@ -1,0 +1,82 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<div class="container mt-4" style="color: black;">
+  <h2 class="fw-bold mb-4">📦 All Orders</h2>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  {% if orders %}
+  {% for order in orders %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="card-title mb-0">Order #{{ order.id }}</h5>
+        <small class="text-muted">Placed on: {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+      </div>
+
+      <p class="text-muted mb-1">
+        Status:
+        <span class="badge bg-{% if order.status == 'Paid' %}success{% elif order.status == 'Delivered' %}primary{% else %}secondary{% endif %}"
+          style="color: white;">
+          {{ order.status }}
+        </span>
+
+        {% if order.status != 'Delivered' %}
+        <form action="{{ url_for('mark_delivered', order_id=order.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-outline-primary ms-2">Mark as Delivered</button>
+        </form>
+        {% endif %}
+      </p>
+
+      {% if order.address %}
+      <p class="mb-2">
+        <strong>Delivery Address:</strong><br>
+        {{ order.address.address }}<br>
+        {{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}<br>
+        <span class="text-muted">📞 {{ order.address.phone_number }}</span>
+      </p>
+      {% endif %}
+
+      <hr>
+
+      <ul class="list-group list-group-flush mb-3">
+        {% for order_item in order.order_items %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            {{ order_item.item.name }}
+            <small class="text-muted">(x{{ order_item.quantity }})</small>
+          </div>
+          <span>₹{{ "%.2f"|format(order_item.price * order_item.quantity) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="d-flex justify-content-between fw-bold">
+        <span>Total:</span>
+        <span>₹{{ "%.2f"|format(order.total_amount) }}</span>
+      </div>
+
+      {% if order.user %}
+      <p class="text-muted mt-2 mb-0"><strong>Customer:</strong> {{ order.user.username }} (ID: {{ order.user.id }})</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="alert alert-info text-center">
+    No orders found.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -50,6 +50,11 @@
                         <i class="fa-solid fa-cart-shopping"></i> Cart
                     </a>
                 </li>
+                <li class="nav-item {% if request.path == url_for('my_orders') %}active{% endif %}">
+                    <a class="nav-link" href="{{ url_for('my_orders') }}">
+                        <i class="fa-solid fa-box-open"></i> My orders
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link">Welcome, {{ current_user.username }}</a>
                 </li>
@@ -120,5 +125,60 @@
         color: white
     }
 </style>
+<!-- ====================== FOOTER START ====================== -->
+<footer class="text-center text-lg-start text-dark mt-5" style="background-color: #f8f9fa;">
+    <section class="d-flex justify-content-between p-4 border-bottom">
+        <div class="me-5 d-none d-lg-block">
+            <span>Get connected with us:</span>
+        </div>
+
+        <!-- <div>
+            <a href="#" class="text-dark me-4"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-dark me-4"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-dark me-4"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-dark me-4"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="text-dark me-4"><i class="fab fa-youtube"></i></a>
+        </div> -->
+    </section>
+
+    <section class="">
+        <div class="container text-center text-md-start mt-5">
+            <div class="row mt-3">
+                <!-- Brand / About -->
+                <div class="col-md-3 col-lg-4 col-xl-3 mx-auto mb-4">
+                    <h6 class="text-uppercase fw-bold mb-4">
+                        <i class="fa-solid fa-pump-soap" style="color: blueviolet;"></i> Ankit Fashion Shopee
+                    </h6>
+                    <p>
+                        Your one-stop destination for the latest trends in fashion.
+                        We deliver premium quality and customer satisfaction.
+                    </p>
+                </div>
+
+
+                <!-- Useful Links -->
+                <div class="col-md-3 col-lg-2 col-xl-2 mx-auto mb-4">
+                    <h6 class="text-uppercase fw-bold mb-4">Useful links</h6>
+                    <p><a href="{{ url_for('cart_page') }}" class="text-dark text-decoration-none">Your Cart</a></p>
+                    <p><a href="{{ url_for('login_page') }}" class="text-dark text-decoration-none">Login</a></p>
+                    <p><a href="{{ url_for('register_page') }}" class="text-dark text-decoration-none">Register</a></p>
+                </div>
+
+                <!-- Contact -->
+                <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
+                    <h6 class="text-uppercase fw-bold mb-4">Contact</h6>
+                    <p><i class="fas fa-home me-3"></i> Kapurthala, India</p>
+                    <p><i class="fas fa-envelope me-3"></i> ankitgujral36@gmail.com</p>
+                    <p><i class="fas fa-phone me-3"></i> +91 94637 59848</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Copyright -->
+    <div class="text-center p-4" style="background-color: #e9ecef;">
+        © {{ current_year|default(2025) }} Ankit Fashion Shopee — All Rights Reserved
+    </div>
+</footer>
 
 </html>
