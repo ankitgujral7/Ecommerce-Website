@@ -1,0 +1,10 @@
+To initialise
+----------------------------------------------
+
+npm init
+
+
+packages
+---------------------------------------------
+npm i express dotenv mongoose --save
+npm i nodemon --save-dev
