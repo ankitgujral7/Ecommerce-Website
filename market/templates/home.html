@@ -1,17 +1,88 @@
 {% extends 'base.html' %}
-{% block title %}
-Welcome
-{% endblock %}
+{% block title %}Welcome{% endblock %}
+
 {% block content %}
-<div class="position-relative overflow-hidden p-3 p-md-5 m-md-3 text-center bg-light" style="color: black">
-    <div class="col-md-5 p-lg-5 mx-auto my-5">
-        <h1 class="display-4 font-weight-normal">
-            <i class="fa-solid fa-pump-soap" style="color: blueviolet;"></i>Ankit Fashion Shopee
-        </h1>
-        <p class="lead font-weight-normal">Start purchasing products by clicking the link below</p>
-        <a class="btn btn-outline-info" href="{{ url_for('market_page') }}">Get Started</a>
+<div class="position-relative overflow-hidden text-center bg-light" style="color: black; min-height: 100vh; display: flex; align-items: center;">
+
+    <!-- Main container -->
+    <div class="container">
+        <div class="row justify-content-center align-items-center">
+
+            <!-- Left section: Logo, Headline, CTA -->
+            <div class="col-md-6 text-center">
+                <a href="{{ url_for('home_page') }}" class="d-inline-block mb-4">
+                    <img src="https://vjkepqhdvpzjwdgduhvk.supabase.co/storage/v1/object/public/product-images/final.png"
+                         alt="Vessl" 
+                         class="img-fluid" 
+                         style="max-height: 180px;">
+                </a>
+
+                <h1 class="display-9  mb-3" style="font-family: 'Helvetica Neue', sans-serif; letter-spacing: 1px;">
+                    Premium Borosilicate Bottles
+                </h1>
+
+                <p class="lead mb-4" style="color: #555;">
+                    Durable. Stylish. Eco-friendly. Start browsing our collection now.
+                </p>
+
+                <a class="btn btn-outline-dark btn-lg px-4 py-2" href="{{ url_for('market_page') }}">Shop Now</a>
+            </div>
+
+            <!-- Right section: Hero bottle image with arrows -->
+            <div class="col-md-5 d-none d-md-flex align-items-center justify-content-center position-relative">
+
+                <!-- Bottle Image -->
+                <img id="hero-bottle" src="https://vjkepqhdvpzjwdgduhvk.supabase.co/storage/v1/object/public/product-images/bottle.webp"
+                     alt="Glass Bottle"
+                     class="img-fluid shadow-lg"
+                     style="max-height: 350px; border-radius: 12px; transition: opacity 0.5s ease;">
+
+                <!-- Right Arrow -->
+                <button class="btn btn-light position-absolute top-50 end-0 translate-middle-y shadow"
+                        style="border-radius: 50%; width: 50px; height: 50px; margin-right: -410px; z-index: 2;"
+                        onclick="nextProduct()">
+                    &#8594;
+                </button>
+
+            </div>
+
+        </div>
     </div>
-    <div class="product-device box-shadow d-none d-md-block"></div>
-    <div class="product-device product-device-2 box-shadow d-none d-md-block"></div>
+
+    <!-- Optional decorative shapes -->
+    <div class="product-device box-shadow d-none d-md-block" style="top: 10%; left: 5%; width: 80px; height: 200px; background: rgba(0,0,0,0.05); border-radius: 16px;"></div>
+    <div class="product-device product-device-2 box-shadow d-none d-md-block" style="bottom: 5%; right: 10%; width: 100px; height: 220px; background: rgba(0,0,0,0.03); border-radius: 16px;"></div>
+
 </div>
+
+<!-- JavaScript for swapping product images with fade effect -->
+<script>
+const products = [
+    "https://vjkepqhdvpzjwdgduhvk.supabase.co/storage/v1/object/public/product-images/bottle.webp",
+    "https://vjkepqhdvpzjwdgduhvk.supabase.co/storage/v1/object/public/product-images/mug.webp"
+];
+
+let currentIndex = 0;
+const heroImg = document.getElementById("hero-bottle");
+
+function showProduct(index) {
+    // Fade out
+    heroImg.style.opacity = 0;
+    setTimeout(() => {
+        heroImg.src = products[index];
+        // Fade in
+        heroImg.style.opacity = 1;
+    }, 250); // fade out duration
+}
+
+function nextProduct() {
+    currentIndex = (currentIndex + 1) % products.length;
+    showProduct(currentIndex);
+}
+
+function prevProduct() {
+    currentIndex = (currentIndex - 1 + products.length) % products.length;
+    showProduct(currentIndex);
+}
+</script>
 {% endblock %}

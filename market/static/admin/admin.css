@@ -1,0 +1,113 @@
+/* ================= FORCE LIGHT MODE ================= */
+
+/* Body + HTML */
+html, body {
+    background: #f9fafb !important;
+    color: #0f172a !important;
+}
+
+/* Flask-Admin main containers */
+.container,
+.container-fluid,
+.admin-content,
+#content,
+.content-wrapper {
+    background: #f9fafb !important;
+}
+
+/* ================= NAVBAR ================= */
+.navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.navbar * {
+    color: #0f172a !important;
+}
+
+/* ================= SIDEBAR ================= */
+.list-group {
+    background: transparent !important;
+    padding: 14px;
+}
+
+.list-group-item {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #0f172a !important;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-weight: 500;
+}
+
+.list-group-item:hover {
+    background: #f3f4f6 !important;
+}
+
+.list-group-item.active {
+    background: linear-gradient(135deg, #6366f1, #22c55e) !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+/* ================= TABLES ================= */
+.table {
+    background: #ffffff !important;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb !important;
+}
+
+.table thead th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-weight: 600;
+}
+
+.table tbody td {
+    color: #0f172a !important;
+}
+
+.table tbody tr:hover {
+    background: #f9fafb !important;
+}
+
+/* ================= BUTTONS ================= */
+.btn-primary {
+    background: linear-gradient(135deg, #6366f1, #22c55e) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 8px 18px;
+}
+
+/* ================= FORMS ================= */
+.form-control {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #0f172a !important;
+    border-radius: 10px;
+}
+
+.form-control::placeholder {
+    color: #6b7280 !important;
+}
+
+.form-control:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15) !important;
+}
+
+/* ================= PAGINATION ================= */
+.page-link {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #0f172a !important;
+}
+
+/* ================= REMOVE DARK FOOTER ================= */
+footer {
+    display: none !important;
+}

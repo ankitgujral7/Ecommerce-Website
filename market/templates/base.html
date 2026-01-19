@@ -24,13 +24,14 @@
 
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="{{ url_for('home_page') }}"><i class="fa-solid fa-pump-soap"
-                style="color: blueviolet;"></i>Ankit Fashion Shopee</a>
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home_page') }}">
+            <img src="https://vjkepqhdvpzjwdgduhvk.supabase.co/storage/v1/object/public/product-images/icon.png" alt="vessl" height="40" class="me-2">
+        </a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav mr-auto">
+            <ul class="navbar-nav ml-auto">
                 <li class="nav-item {% if request.path == url_for('home_page') %}active{% endif %}">
                     <a class="nav-link" href="{{ url_for('home_page') }}">
                         <i class="fa-solid fa-house"></i> Home
@@ -44,7 +45,7 @@
             </ul>
 
             {% if current_user.is_authenticated %}
-            <ul class="navbar-nav">
+            <ul class="navbar-nav mr-auto">
                 <li class="nav-item {% if request.path == url_for('cart_page') %}active{% endif %}">
                     <a class="nav-link" href="{{ url_for('cart_page') }}">
                         <i class="fa-solid fa-cart-shopping"></i> Cart
@@ -63,7 +64,7 @@
                 </li>
             </ul>
             {% else %}
-            <ul class="navbar-nav">
+            <ul class="navbar-nav mr-auto">
                 <li class="nav-item {% if request.path == url_for('login_page') %}active{% endif %}">
                     <a class="nav-link" href="{{ url_for('login_page') }}">Login</a>
                 </li>
